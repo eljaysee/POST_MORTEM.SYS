@@ -1,0 +1,320 @@
+/* ============================================================================
+ * style.css — POST_MORTEM.SYS haunted CRT terminal theme.
+ * ========================================================================== */
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: #5aff9d; color: #020603; }
+
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.crt-root {
+  --phosphor: #5aff9d;
+  --phosphor-bright: #c2ffd9;
+  --phosphor-dim: rgba(90, 255, 157, 0.52);
+  --phosphor-faint: rgba(90, 255, 157, 0.2);
+  --crt-bg: #04100a;
+  --crt-bg-2: #020603;
+  --font-crt: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+  --font-splash: "VT323", "IBM Plex Mono", ui-monospace, monospace;
+
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  z-index: 0;
+  overflow: hidden;
+  color: var(--phosphor);
+  font-family: var(--font-crt);
+  font-size: 15px;
+  background: radial-gradient(120% 120% at 50% 35%, var(--crt-bg) 0%, var(--crt-bg-2) 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+.crt-root[data-theme="amber"] {
+  --phosphor: #ffb454;
+  --phosphor-bright: #ffe0ad;
+  --phosphor-dim: rgba(255, 180, 84, 0.52);
+  --phosphor-faint: rgba(255, 180, 84, 0.2);
+  --crt-bg: #0f0802;
+  --crt-bg-2: #060301;
+}
+
+.crt-root[data-theme="ice"] {
+  --phosphor: #7fd8ff;
+  --phosphor-bright: #d8f2ff;
+  --phosphor-dim: rgba(127, 216, 255, 0.52);
+  --phosphor-faint: rgba(127, 216, 255, 0.2);
+  --crt-bg: #020a0f;
+  --crt-bg-2: #010406;
+}
+
+/* --- CRT overlays ---------------------------------------------------------- */
+
+.crt-overlay { position: fixed; inset: 0; pointer-events: none; }
+
+.scanlines {
+  z-index: 30;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.26) 0px, rgba(0, 0, 0, 0.26) 1px, transparent 1px, transparent 3px);
+  opacity: 0.45;
+}
+.scanbar {
+  z-index: 31;
+  left: 0; right: 0; top: 0; height: 22vh;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.04), transparent);
+  animation: crt-scanbar 9s linear infinite;
+}
+.vignette {
+  z-index: 32;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
+}
+.crt-glow {
+  z-index: 1;
+  background: radial-gradient(70% 55% at 50% 42%, var(--phosphor-faint) 0%, transparent 70%);
+  opacity: 0.7;
+}
+
+/* --- screen ---------------------------------------------------------------- */
+
+.crt-screen {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 52px clamp(16px, 6vw, 72px) 20px;
+  overflow: hidden;
+  color: var(--phosphor);
+  text-shadow: 0 0 8px var(--phosphor-faint);
+  animation: crt-flicker 5s infinite;
+}
+
+.boot-view,
+.terminal-view {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.boot-view.visible,
+.terminal-view.visible { opacity: 1; }
+
+.boot-view { overflow-y: auto; padding-top: 4vh; }
+.terminal-view { padding-top: 2vh; }
+
+/* --- boot log -------------------------------------------------------------- */
+
+.boot-log {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.boot-line { min-height: 1.55em; }
+
+.line-brand {
+  font-family: var(--font-splash);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  color: var(--phosphor-bright);
+  text-shadow: 0 0 12px var(--phosphor), 0 0 32px var(--phosphor-faint);
+  margin: 0.2em 0 0.3em;
+}
+.line-divider { color: var(--phosphor-dim); letter-spacing: 0.1em; }
+.line-dim { color: var(--phosphor-dim); }
+.line-info { color: var(--phosphor); }
+.line-ok { color: var(--phosphor-bright); text-shadow: 0 0 10px var(--phosphor); }
+.line-warn { color: var(--phosphor); opacity: 0.85; }
+.line-resolved { color: var(--phosphor-bright); text-shadow: 0 0 10px var(--phosphor); }
+.line-glitch, .line-fail {
+  color: var(--crt-bg-2);
+  background: var(--phosphor);
+  text-shadow: none;
+  animation: crt-hardblink 0.5s steps(2) infinite;
+}
+
+.boot-caret {
+  display: inline-block;
+  color: var(--phosphor-bright);
+  animation: crt-blink 0.9s steps(2) infinite;
+}
+
+/* --- terminal -------------------------------------------------------------- */
+
+.output {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 2px 14px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  scrollbar-width: thin;
+  scrollbar-color: var(--phosphor-faint) transparent;
+}
+
+.entry { white-space: pre-wrap; word-break: break-word; min-height: 1.55em; }
+.entry-blank { min-height: 0.9em; }
+.entry-divider { color: var(--phosphor-dim); letter-spacing: 0.1em; }
+.command-line { color: var(--phosphor); }
+
+.prompt { color: var(--phosphor-bright); text-shadow: 0 0 8px var(--phosphor-faint); }
+.cmd-text { color: var(--phosphor); }
+
+.tone-dim { color: var(--phosphor-dim); }
+.tone-ok { color: var(--phosphor-bright); }
+.tone-warn { color: var(--phosphor); }
+.tone-accent { color: var(--phosphor-bright); text-shadow: 0 0 8px var(--phosphor-faint); }
+.tone-fail { color: var(--phosphor-bright); background: var(--phosphor-faint); }
+.tone-brand {
+  font-family: var(--font-splash);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--phosphor-bright);
+  text-shadow: 0 0 12px var(--phosphor);
+}
+
+.prompt-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6ch;
+  padding: 10px 2px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--phosphor-faint);
+  font-size: 0.92rem;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--phosphor);
+  caret-color: var(--phosphor);
+  font: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  padding: 0;
+}
+
+.entry-link a {
+  color: var(--phosphor-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--phosphor-dim);
+}
+.entry-link a:hover { background: var(--phosphor); color: var(--crt-bg-2); text-decoration: none; }
+
+/* --- HUD & hint ------------------------------------------------------------ */
+
+.hud {
+  position: fixed;
+  top: 12px; right: 14px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 28px);
+}
+
+.hud-btn {
+  font-family: var(--font-crt);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--phosphor-dim);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--phosphor-faint);
+  padding: 6px 10px;
+  cursor: pointer;
+  text-shadow: inherit;
+  touch-action: manipulation;
+  transition: color 0.15s ease, border-color 0.15s ease, text-shadow 0.15s ease;
+}
+.hud-btn:hover,
+.hud-btn[aria-pressed="true"] {
+  color: var(--phosphor-bright);
+  border-color: var(--phosphor-dim);
+  text-shadow: 0 0 6px var(--phosphor);
+}
+
+.boot-hint {
+  position: fixed;
+  bottom: 18px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  color: var(--phosphor-faint);
+  white-space: nowrap;
+  animation: crt-blink 1.4s steps(2) infinite;
+}
+
+/* --- glitch & keyframes ----------------------------------------------------- */
+
+.crt-root.crt-glitch { animation: crt-signal-glitch 0.32s steps(3) both; }
+.crt-root.crt-glitch .crt-screen {
+  text-shadow: -2px 0 rgba(255, 0, 70, 0.65), 2px 0 rgba(0, 210, 255, 0.65);
+}
+
+@keyframes crt-signal-glitch {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-5px, 1px) skewX(-0.6deg); }
+  30% { transform: translate(5px, -2px) skewX(0.5deg); }
+  45% { transform: translate(-2px, 1px); }
+  60% { transform: translate(4px, 2px) skewX(-0.4deg); }
+  75% { transform: translate(-4px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  2% { opacity: 0.96; }
+  4% { opacity: 1; }
+  51% { opacity: 1; }
+  52% { opacity: 0.97; }
+  53% { opacity: 1; }
+}
+@keyframes crt-scanbar {
+  from { transform: translateY(-22vh); }
+  to { transform: translateY(100vh); }
+}
+@keyframes crt-blink { 50% { opacity: 0; } }
+@keyframes crt-hardblink { 50% { color: var(--phosphor); background: transparent; } }
+
+/* Degrade gracefully for users who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .crt-screen, .scanbar, .boot-caret, .boot-hint,
+  .line-glitch, .line-fail, .crt-root.crt-glitch,
+  .boot-view, .terminal-view {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --------------------------------------------------------------- scrollbars */
+.output::-webkit-scrollbar, .boot-view::-webkit-scrollbar { width: 8px; }
+.output::-webkit-scrollbar-thumb, .boot-view::-webkit-scrollbar-thumb { background: var(--phosphor-faint); }
+.output::-webkit-scrollbar-track, .boot-view::-webkit-scrollbar-track { background: transparent; }
+
+/* ------------------------------------------------------------ small screens */
+@media (max-width: 600px) {
+  .crt-root { font-size: 13px; }
+  .crt-screen { padding-top: 46px; }
+  .hud { top: 8px; right: 8px; }
+  .hud-btn { font-size: 0.6rem; padding: 5px 8px; }
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#020603" />
+    <meta
+      name="description"
+      content="POST_MORTEM.SYS — a haunted CRT terminal portfolio. A glitched BIOS boot sequence resolves into a command-line navigation toy. Type help."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2304100a'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%235aff9d' font-family='monospace'%3E%3E_%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <title>POST_MORTEM.SYS — signal recovered</title>
+  </head>
+  <body>
+    <div id="crt-root" class="crt-root" data-theme="green">
+      <h1 class="sr-only">POST_MORTEM.SYS — a haunted CRT terminal portfolio</h1>
+
+      <div class="crt-overlay scanlines" aria-hidden="true"></div>
+      <div class="crt-overlay scanbar" aria-hidden="true"></div>
+      <div class="crt-overlay vignette" aria-hidden="true"></div>
+      <div class="crt-overlay crt-glow" aria-hidden="true"></div>
+
+      <header class="hud">
+        <button id="sound-toggle" type="button" class="hud-btn" aria-pressed="false">SOUND: OFF</button>
+        <button id="theme-toggle" type="button" class="hud-btn">THEME: GREEN</button>
+        <button id="skip-boot" type="button" class="hud-btn">SKIP ▸</button>
+      </header>
+
+      <div id="crt-screen" class="crt-screen">
+        <!-- boot sequence -->
+        <div id="boot-view" class="boot-view">
+          <div id="boot-log" class="boot-log" aria-hidden="true">
+            <span id="boot-caret" class="boot-caret" aria-hidden="true">█</span>
+          </div>
+        </div>
+
+        <!-- post-boot terminal / navigation -->
+        <div id="terminal-view" class="terminal-view">
+          <div id="output" class="output" role="log" aria-live="polite"></div>
+          <form id="prompt-form" class="prompt-line" autocomplete="off">
+            <label for="terminal-input" class="sr-only">terminal input</label>
+            <span id="prompt-label" class="prompt" aria-hidden="true"></span>
+            <input
+              id="terminal-input"
+              class="input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="go"
+              aria-label="terminal input"
+            />
+          </form>
+        </div>
+      </div>
+
+      <div id="boot-hint" class="boot-hint" aria-hidden="true">PRESS ANY KEY / TAP TO SKIP</div>
+    </div>
+
+    <script src="content.js"></script>
+    <script src="terminal.js"></script>
+    <script src="audio.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
